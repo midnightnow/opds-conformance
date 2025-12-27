@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Also checkout opds-spec for schema files
+          path: opds-conformance
+
+      - name: Checkout opds-spec
+        uses: actions/checkout@v4
+        with:
+          repository: petsorcery/opds-spec
+          path: opds-spec
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: opds-conformance/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: opds-conformance
+
+      - name: Run tests
+        run: npm test
+        working-directory: opds-conformance
+
+      - name: Build
+        run: npm run build
+        working-directory: opds-conformance

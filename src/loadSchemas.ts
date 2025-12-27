@@ -1,0 +1,71 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020';
+import addFormats from 'ajv-formats';
+
+export interface SchemaRegistry {
+  ajv: Ajv2020;
+  envelope: ValidateFunction;
+  activitySummary: ValidateFunction;
+  temperature: ValidateFunction;
+  correction: ValidateFunction;
+}
+
+/**
+ * Load and compile all OPDS schemas
+ */
+export async function loadSchemas(schemaDir: string): Promise<SchemaRegistry> {
+  const ajv = new Ajv2020({
+    strict: true,
+    allErrors: true,
+  });
+  addFormats(ajv);
+
+  // Load schemas
+  const envelopeSchema = JSON.parse(
+    fs.readFileSync(path.join(schemaDir, 'opds-envelope-0.1.0.schema.json'), 'utf8')
+  );
+  const activitySchema = JSON.parse(
+    fs.readFileSync(path.join(schemaDir, 'opds-activity-summary-v1.schema.json'), 'utf8')
+  );
+  const temperatureSchema = JSON.parse(
+    fs.readFileSync(path.join(schemaDir, 'opds-vitals-temperature-v1.schema.json'), 'utf8')
+  );
+  const correctionSchema = JSON.parse(
+    fs.readFileSync(path.join(schemaDir, 'opds-system-correction-v1.schema.json'), 'utf8')
+  );
+
+  // Add schemas to registry for cross-references
+  ajv.addSchema(envelopeSchema, 'envelope');
+  ajv.addSchema(activitySchema, 'activity');
+  ajv.addSchema(temperatureSchema, 'temperature');
+  ajv.addSchema(correctionSchema, 'correction');
+
+  // Compile validators (sync since all schemas are local)
+  const envelope = ajv.compile(envelopeSchema);
+  const activitySummary = ajv.compile(activitySchema);
+  const temperature = ajv.compile(temperatureSchema);
+  const correction = ajv.compile(correctionSchema);
+
+  return { ajv, envelope, activitySummary, temperature, correction };
+}
+
+/**
+ * Get the appropriate validator for an event type
+ */
+export function getValidatorForType(
+  registry: SchemaRegistry,
+  eventType: string
+): ValidateFunction {
+  switch (eventType) {
+    case 'opds.activity.summary.v1':
+      return registry.activitySummary;
+    case 'opds.vitals.temperature.v1':
+      return registry.temperature;
+    case 'opds.system.correction.v1':
+      return registry.correction;
+    default:
+      // Fall back to envelope validation for unknown types
+      return registry.envelope;
+  }
+}

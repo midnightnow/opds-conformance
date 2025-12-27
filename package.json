@@ -1,0 +1,36 @@
+{
+  "name": "@petsorcery/opds-conformance",
+  "version": "0.1.0",
+  "description": "OPDS conformance test suite - validate events against the Open Pet Data Standard",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "echo 'lint: todo'"
+  },
+  "keywords": [
+    "opds",
+    "pet",
+    "veterinary",
+    "validation",
+    "json-schema"
+  ],
+  "author": "Dallas McMillan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/petsorcery/opds-conformance"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
