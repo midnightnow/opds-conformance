@@ -9,6 +9,8 @@ export interface SchemaRegistry {
   activitySummary: ValidateFunction;
   temperature: ValidateFunction;
   correction: ValidateFunction;
+  consentGrant: ValidateFunction;
+  consentRevoke: ValidateFunction;
 }
 
 /**
@@ -34,20 +36,30 @@ export async function loadSchemas(schemaDir: string): Promise<SchemaRegistry> {
   const correctionSchema = JSON.parse(
     fs.readFileSync(path.join(schemaDir, 'opds-system-correction-v1.schema.json'), 'utf8')
   );
+  const consentGrantSchema = JSON.parse(
+    fs.readFileSync(path.join(schemaDir, 'opds-consent-grant-v1.schema.json'), 'utf8')
+  );
+  const consentRevokeSchema = JSON.parse(
+    fs.readFileSync(path.join(schemaDir, 'opds-consent-revoke-v1.schema.json'), 'utf8')
+  );
 
   // Add schemas to registry for cross-references
   ajv.addSchema(envelopeSchema, 'envelope');
   ajv.addSchema(activitySchema, 'activity');
   ajv.addSchema(temperatureSchema, 'temperature');
   ajv.addSchema(correctionSchema, 'correction');
+  ajv.addSchema(consentGrantSchema, 'consent-grant');
+  ajv.addSchema(consentRevokeSchema, 'consent-revoke');
 
   // Compile validators (sync since all schemas are local)
   const envelope = ajv.compile(envelopeSchema);
   const activitySummary = ajv.compile(activitySchema);
   const temperature = ajv.compile(temperatureSchema);
   const correction = ajv.compile(correctionSchema);
+  const consentGrant = ajv.compile(consentGrantSchema);
+  const consentRevoke = ajv.compile(consentRevokeSchema);
 
-  return { ajv, envelope, activitySummary, temperature, correction };
+  return { ajv, envelope, activitySummary, temperature, correction, consentGrant, consentRevoke };
 }
 
 /**
@@ -64,6 +76,10 @@ export function getValidatorForType(
       return registry.temperature;
     case 'opds.system.correction.v1':
       return registry.correction;
+    case 'opds.consent.grant.v1':
+      return registry.consentGrant;
+    case 'opds.consent.revoke.v1':
+      return registry.consentRevoke;
     default:
       // Fall back to envelope validation for unknown types
       return registry.envelope;

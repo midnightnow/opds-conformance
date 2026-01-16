@@ -40,6 +40,20 @@ describe('OPDS Conformance Suite', () => {
       const ok = validate(ex);
       expect(ok, `Errors: ${JSON.stringify(validate.errors)}`).toBe(true);
     });
+
+    it('should validate consent-grant.json', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'valid', 'consent-grant.json')) as { event_type: string };
+      const validate = getValidatorForType(registry, ex.event_type);
+      const ok = validate(ex);
+      expect(ok, `Errors: ${JSON.stringify(validate.errors)}`).toBe(true);
+    });
+
+    it('should validate consent-revoke.json', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'valid', 'consent-revoke.json')) as { event_type: string };
+      const validate = getValidatorForType(registry, ex.event_type);
+      const ok = validate(ex);
+      expect(ok, `Errors: ${JSON.stringify(validate.errors)}`).toBe(true);
+    });
   });
 
   describe('Invalid examples', () => {
@@ -82,6 +96,23 @@ describe('OPDS Conformance Suite', () => {
       expect(ok).toBe(false);
       expect(registry.envelope.errors!.some(e =>
         e.message?.includes('device_id') || e.params?.missingProperty === 'device_id'
+      )).toBe(true);
+    });
+
+    it('should reject consent-invalid-scope.json', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'invalid', 'consent-invalid-scope.json'));
+      const ok = registry.consentGrant(ex);
+      expect(ok).toBe(false);
+      // Should fail on invalid scope enum values
+      expect(registry.consentGrant.errors!.some(e => e.keyword === 'enum')).toBe(true);
+    });
+
+    it('should reject consent-missing-consent-id.json', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'invalid', 'consent-missing-consent-id.json'));
+      const ok = registry.consentRevoke(ex);
+      expect(ok).toBe(false);
+      expect(registry.consentRevoke.errors!.some(e =>
+        e.params?.missingProperty === 'consent_id'
       )).toBe(true);
     });
   });
