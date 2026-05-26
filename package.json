@@ -22,7 +22,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/petsorcery/opds-conformance"
+    "url": "https://github.com/midnightnow/opds-conformance.git"
   },
   "dependencies": {
     "ajv": "^8.17.1",
