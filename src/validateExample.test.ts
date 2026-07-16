@@ -54,6 +54,13 @@ describe('OPDS Conformance Suite', () => {
       const ok = validate(ex);
       expect(ok, `Errors: ${JSON.stringify(validate.errors)}`).toBe(true);
     });
+
+    it('should validate sleep.json', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'valid', 'sleep.json')) as { event_type: string };
+      const validate = getValidatorForType(registry, ex.event_type);
+      const ok = validate(ex);
+      expect(ok, `Errors: ${JSON.stringify(validate.errors)}`).toBe(true);
+    });
   });
 
   describe('Invalid examples', () => {
@@ -114,6 +121,13 @@ describe('OPDS Conformance Suite', () => {
       expect(registry.consentRevoke.errors!.some(e =>
         e.params?.missingProperty === 'consent_id'
       )).toBe(true);
+    });
+
+    it('should reject sleep-bad-quality.json (quality_score > 100)', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'invalid', 'sleep-bad-quality.json'));
+      const ok = registry.sleep(ex);
+      expect(ok).toBe(false);
+      expect(registry.sleep.errors!.some(e => e.keyword === 'maximum')).toBe(true);
     });
   });
 
