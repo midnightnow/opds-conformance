@@ -61,6 +61,13 @@ describe('OPDS Conformance Suite', () => {
       const ok = validate(ex);
       expect(ok, `Errors: ${JSON.stringify(validate.errors)}`).toBe(true);
     });
+
+    it('should validate weight.json', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'valid', 'weight.json')) as { event_type: string };
+      const validate = getValidatorForType(registry, ex.event_type);
+      const ok = validate(ex);
+      expect(ok, `Errors: ${JSON.stringify(validate.errors)}`).toBe(true);
+    });
   });
 
   describe('Invalid examples', () => {
@@ -128,6 +135,13 @@ describe('OPDS Conformance Suite', () => {
       const ok = registry.sleep(ex);
       expect(ok).toBe(false);
       expect(registry.sleep.errors!.some(e => e.keyword === 'maximum')).toBe(true);
+    });
+
+    it('should reject weight-bad-unit.json (unit not in kg/lb/g)', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'invalid', 'weight-bad-unit.json'));
+      const ok = registry.weight(ex);
+      expect(ok).toBe(false);
+      expect(registry.weight.errors!.some(e => e.keyword === 'enum')).toBe(true);
     });
   });
 
