@@ -9,7 +9,8 @@
     "build": "tsc",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "echo 'lint: todo'"
+    "lint": "echo 'lint: todo'",
+    "test:live": "node src/live.ts"
   },
   "keywords": [
     "opds",
