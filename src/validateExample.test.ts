@@ -62,6 +62,13 @@ describe('OPDS Conformance Suite', () => {
       expect(ok, `Errors: ${JSON.stringify(validate.errors)}`).toBe(true);
     });
 
+    it('should validate glucose.json', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'valid', 'glucose.json')) as { event_type: string };
+      const validate = getValidatorForType(registry, ex.event_type);
+      const ok = validate(ex);
+      expect(ok, `Errors: ${JSON.stringify(validate.errors)}`).toBe(true);
+    });
+
     it('should validate weight.json', () => {
       const ex = readJson(path.join(EXAMPLES_DIR, 'valid', 'weight.json')) as { event_type: string };
       const validate = getValidatorForType(registry, ex.event_type);
@@ -135,6 +142,18 @@ describe('OPDS Conformance Suite', () => {
       const ok = registry.sleep(ex);
       expect(ok).toBe(false);
       expect(registry.sleep.errors!.some(e => e.keyword === 'maximum')).toBe(true);
+    });
+
+    it('should reject glucose-bad-range.json (HI clamp above maximum, missing sample_type)', () => {
+      const ex = readJson(path.join(EXAMPLES_DIR, 'invalid', 'glucose-bad-range.json'));
+      const ok = registry.glucose(ex);
+      expect(ok).toBe(false);
+      // 77.7 mmol/L exceeds the 55.5 schema ceiling (sentinel clamp encoded as data)
+      expect(registry.glucose.errors!.some(e => e.keyword === 'maximum')).toBe(true);
+      // and sample_type is required
+      expect(registry.glucose.errors!.some(e =>
+        e.params?.missingProperty === 'sample_type'
+      )).toBe(true);
     });
 
     it('should reject weight-bad-unit.json (unit not in kg/lb/g)', () => {

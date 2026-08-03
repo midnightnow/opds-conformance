@@ -13,6 +13,7 @@ export interface SchemaRegistry {
   consentRevoke: ValidateFunction;
   sleep: ValidateFunction;
   weight: ValidateFunction;
+  glucose: ValidateFunction;
 }
 
 /**
@@ -50,6 +51,9 @@ export async function loadSchemas(schemaDir: string): Promise<SchemaRegistry> {
   const weightSchema = JSON.parse(
     fs.readFileSync(path.join(schemaDir, 'opds-vitals-weight-v1.schema.json'), 'utf8')
   );
+  const glucoseSchema = JSON.parse(
+    fs.readFileSync(path.join(schemaDir, 'opds-vitals-glucose-v1.schema.json'), 'utf8')
+  );
 
   // Add schemas to registry for cross-references
   ajv.addSchema(envelopeSchema, 'envelope');
@@ -60,6 +64,7 @@ export async function loadSchemas(schemaDir: string): Promise<SchemaRegistry> {
   ajv.addSchema(consentRevokeSchema, 'consent-revoke');
   ajv.addSchema(sleepSchema, 'sleep');
   ajv.addSchema(weightSchema, 'weight');
+  ajv.addSchema(glucoseSchema, 'glucose');
 
   // Compile validators (sync since all schemas are local)
   const envelope = ajv.compile(envelopeSchema);
@@ -70,8 +75,9 @@ export async function loadSchemas(schemaDir: string): Promise<SchemaRegistry> {
   const consentRevoke = ajv.compile(consentRevokeSchema);
   const sleep = ajv.compile(sleepSchema);
   const weight = ajv.compile(weightSchema);
+  const glucose = ajv.compile(glucoseSchema);
 
-  return { ajv, envelope, activitySummary, temperature, correction, consentGrant, consentRevoke, sleep, weight };
+  return { ajv, envelope, activitySummary, temperature, correction, consentGrant, consentRevoke, sleep, weight, glucose };
 }
 
 /**
@@ -96,6 +102,8 @@ export function getValidatorForType(
       return registry.sleep;
     case 'opds.vitals.weight.v1':
       return registry.weight;
+    case 'opds.vitals.glucose.v1':
+      return registry.glucose;
     default:
       // Fall back to envelope validation for unknown types
       return registry.envelope;
